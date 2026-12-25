@@ -1,12 +1,18 @@
 //config/database.ts 
-import path from "path";
 
 export default ({ env }) => ({
   connection: {
-    client: "sqlite",
+    client: "postgres",
     connection: {
-      filename: path.join(__dirname, "..", "..", env("DATABASE_FILENAME", ".tmp/data.db")),
+      connectionString: env("DATABASE_URL"),
+      ssl: {
+        rejectUnauthorized: false,
+      },
+      schema: env("DATABASE_SCHEMA", "public"),
     },
-    useNullAsDefault: true,
+    pool: {
+      min: env.int("DATABASE_POOL_MIN", 0),
+      max: env.int("DATABASE_POOL_MAX", 5),
+    },
   },
 });
